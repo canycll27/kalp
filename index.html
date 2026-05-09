@@ -8,56 +8,140 @@
         body {
             margin: 0;
             padding: 0;
+            background: #000;
             display: flex;
             justify-content: center;
             align-items: center;
             height: 100vh;
-            /* Asil, koyu kırmızı-siyah geçişli arka plan */
-            background: radial-gradient(circle, #2c0000 0%, #000000 100%);
-            overflow: hidden; /* Taşmaları engelle */
+            overflow: hidden;
+            font-family: 'Segoe UI', sans-serif;
         }
 
-        .container {
-            text-align: center;
+        .scene {
+            position: relative;
+            width: 300px;
+            height: 300px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
         }
 
+        /* Kalp Şekli */
         .heart {
-            /* Devasa boyut */
-            font-size: 250px; 
-            color: #ff0000;
-            /* Parlama efekti (Shadow) */
-            text-shadow: 0 0 30px #ff0000, 0 0 60px #ff4d4d;
-            /* Güçlü atış animasyonu */
-            animation: deepBeat 1.2s infinite cubic-bezier(0.215, 0.610, 0.355, 1.000);
-            display: inline-block;
+            position: absolute;
+            width: 200px;
+            height: 200px;
+            background: #ff0000;
+            transform: rotate(-45deg);
+            box-shadow: 0 0 40px #ff0000, 0 0 80px #ff0000;
+            animation: prepareExplosion 4s forwards;
+            z-index: 2;
         }
 
-        .message {
-            margin-top: 40px;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            font-size: 40px;
-            color: #ffffff;
+        .heart::before, .heart::after {
+            content: '';
+            position: absolute;
+            width: 200px;
+            height: 200px;
+            background: #ff0000;
+            border-radius: 50%;
+        }
+
+        .heart::before { top: -100px; left: 0; }
+        .heart::after { left: 100px; top: 0; }
+
+        /* Patlama Animasyonu */
+        @keyframes prepareExplosion {
+            0% { transform: rotate(-45deg) scale(0.8); opacity: 1; }
+            40% { transform: rotate(-45deg) scale(1.1); }
+            70% { transform: rotate(-45deg) scale(1.3); filter: brightness(2); }
+            85% { transform: rotate(-45deg) scale(1.4); filter: brightness(5) blur(2px); }
+            95% { transform: rotate(-45deg) scale(1.6); opacity: 1; }
+            100% { transform: rotate(-45deg) scale(2); opacity: 0; visibility: hidden; }
+        }
+
+        /* Çatlama Efekti Parçaları */
+        .shards {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: none;
+            z-index: 3;
+        }
+
+        /* Mesaj Yazısı */
+        .final-message {
+            position: absolute;
+            text-align: center;
+            color: #ffd700;
+            font-size: 28px;
             font-weight: bold;
-            text-transform: uppercase;
-            letter-spacing: 2px;
-            /* Yazıya da hafif parlama */
-            text-shadow: 0 0 10px #ffffff;
+            text-shadow: 0 0 20px #ffd700, 0 0 40px #ff0000;
+            opacity: 0;
+            transform: scale(0.5);
+            animation: showMessage 1s forwards 4s;
+            z-index: 4;
+            width: 350px;
         }
 
-        /* Gerçekçi, "Güm Güm" atan kalp animasyonu */
-        @keyframes deepBeat {
-            0% { transform: scale(1); text-shadow: 0 0 30px #ff0000; }
-            10% { transform: scale(1.15); text-shadow: 0 0 50px #ff0000, 0 0 80px #ff4d4d; }
-            20% { transform: scale(1); text-shadow: 0 0 30px #ff0000; }
-            30% { transform: scale(1.1); text-shadow: 0 0 45px #ff0000; }
-            100% { transform: scale(1); text-shadow: 0 0 30px #ff0000; }
+        @keyframes showMessage {
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        /* Işık Patlaması */
+        .flash {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: white;
+            border-radius: 50%;
+            opacity: 0;
+            z-index: 5;
+            animation: bigFlash 0.5s forwards 3.9s;
+        }
+
+        @keyframes bigFlash {
+            0% { transform: scale(0); opacity: 1; }
+            100% { transform: scale(10); opacity: 0; }
         }
     </style>
 </head>
 <body>
-    <div class="container">
-        <div class="heart">❤️</div>
-        <div class="message">Seni Çok Seviyorum Zeynep!</div>
+
+    <div class="scene">
+        <div class="flash"></div>
+        <div class="heart" id="mainHeart"></div>
+        <div class="final-message">
+            SENİ ÇOK SEVİYORUM ZEYNEP!<br>
+            <span style="font-size: 20px; color: #fff;">(Sevgilin Can.)</span>
+        </div>
     </div>
-</body>
-</html>
+
+    <script>
+        // Kalp patladıktan sonra ekrana küçük ışık parçacıkları saçalım
+        setTimeout(() => {
+            const scene = document.querySelector('.scene');
+            for (let i = 0; i < 50; i++) {
+                const shard = document.createElement('div');
+                shard.style.position = 'absolute';
+                shard.style.width = '10px';
+                shard.style.height = '10px';
+                shard.style.background = '#ff0000';
+                shard.style.boxShadow = '0 0 10px #ff0000';
+                shard.style.left = '50%';
+                shard.style.top = '50%';
+                
+                const angle = Math.random() * Math.PI * 2;
+                const dist = Math.random() * 500 + 100;
+                
+                shard.animate([
+                    { transform: 'translate(-50%, -50%) scale(1)', opacity: 1 },
+                    { transform: `translate(${Math.cos(angle) * dist}px, ${Math.sin(angle) * dist}px) scale(0)`, opacity: 0 }
+                ], {
+                    duration: 1500,
+                    easing: 'ease-out'
+                });
+                
+                scene.appendChild(shard);
+            }
+        }, 3
